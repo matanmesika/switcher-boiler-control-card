@@ -1,6 +1,6 @@
 # Switcher Boiler Control Card
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-control-card&category=plugin)
+[![HACS Custom](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-control-card&category=plugin)
 [![Release](https://img.shields.io/github/v/release/matanmesika/switcher-boiler-control-card)](https://github.com/matanmesika/switcher-boiler-control-card/releases/latest)
 
 A Home Assistant dashboard card for a **Switcher water heater** (any boiler switch from the [Switcher integration](https://www.home-assistant.io/integrations/switcher_kis/), such as the Switcher Touch or V2). It brings the Switcher app's three screens, **Home**, **Schedule** and **History**, into your dashboard.
@@ -59,7 +59,7 @@ Version 2.0.0 has a new repository and custom element name to coexist with the o
 
 [![Open your Home Assistant instance and open a repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=switcher-boiler-control-card&category=plugin)
 
-1. Click the button above, or in **HACS → ⋮ → Custom repositories** add `https://github.com/matanmesika/switcher-boiler-control-card` with type **Dashboard**.
+1. Click the button above, or search for **Switcher Boiler Control Card** in HACS.
 2. Find **Switcher Boiler Control Card** in HACS and choose **Download**.
 3. Reload the browser (on the phone app: close and reopen it).
 
@@ -85,7 +85,7 @@ With only `entity` set, the card:
 - saves each schedule so it starts the boiler with that same timer for the length of the slot (1–150 minutes; longer slots must use a custom schedule action and equal start/end times are rejected);
 - turns the boiler off with `switch.turn_off`.
 
-Add `temperature` for the water temperature, and `energy` with `cost` or `price_per_kwh` for costs.
+Add `temperature` for the water temperature, and `energy_total` with `price_per_kwh` or an existing `price_entity` for costs.
 
 ### Manual (visual editor or YAML)
 
@@ -100,8 +100,8 @@ power: sensor.boiler_power
 current: sensor.boiler_current
 remaining: sensor.boiler_shutdown_time
 auto_shutdown: sensor.boiler_auto_off
-energy: sensor.boiler_energy_monthly
-cost: sensor.boiler_cost_monthly
+energy_total: sensor.boiler_energy
+price_per_kwh: 0.6402
 ```
 
 ### Options
@@ -113,19 +113,20 @@ cost: sensor.boiler_cost_monthly
 | `logo` | Switcher logo (ships with the card) | A company logo shown as a 40 px tile at the left of the title, with the state under the title. For a Switcher device the card shows its own logo; `none` hides it; a local `/local/`, `/api/` or `/hacsfiles/` URL shows another logo. |
 | `power` | detected | Power sensor (W). |
 | `current` | detected | Current sensor (A). |
-| `remaining` | detected | Shutdown-time sensor (timestamp, Home Assistant 2026.12+) or the older remaining-time sensor (`HH:MM:SS`). Used when there's no `timer`. |
+| `remaining` | detected | Shutdown-time sensor (timestamp, Home Assistant 2026.12+) or the older remaining-time sensor (`HH:MM:SS`). Used for native device/manual runs. An active HA timer takes priority; a known timed run without an active timer does not display the manual protection countdown. |
 | `auto_shutdown` | detected | Auto-off sensor (minutes, Home Assistant 2026.12+) or the older auto-shutdown sensor (`HH:MM:SS`). Also sets the longest timer. |
 | `max_temperature` | — | Optional `input_number` or `number` entity that holds the temperature your automations turn the boiler off at. Shows a **Max Temperature** box you tap to pick a new value (choices follow the entity's min, max and step). The box is hidden without it. |
 | `temperature` | — | Water temperature sensor. The box is hidden without it. |
 | `solar_valve` | — | Optional solar collector valve (a `light`, `switch`, `valve`, `binary_sensor` or `input_boolean`). A chip at the top corner shows what heats the water: **Solar** while the valve is open, **Electric** while the boiler is on, nothing when neither. Tap it for the valve. The control automation can run the valve too (see below). |
 | `weather` | first `weather` entity | Weather entity the solar valve follows (opens only while it says sunny or partly cloudy). |
-| `energy` | — | Energy sensor in kWh with long-term statistics, e.g. a monthly utility meter. Used for the monthly chart. |
-| `energy_total` | `energy` | Total energy sensor, used for the cost of a date range. |
+| `energy` | — | Optional existing monthly energy sensor in kWh with long-term statistics. A monthly helper is not required. |
+| `energy_total` | detected, or `energy` | Total energy sensor with long-term statistics, used for date-range and monthly calculations. |
 | `cost` | — | Cost sensor. The card divides cost by energy to get the price per kWh. |
 | `price_entity` | — | An `input_number` (or `number` / `sensor`) holding the price per kWh. Shown in **Electric costs**; tap it to change the price. Wins over `price_per_kwh`. |
 | `price_per_kwh` | from `cost` / `energy` | Price per kWh. Overrides the calculated price. |
-| `costs` | off | Tick **Calculate electricity costs** in the card editor (admin only) to set up the cost sensors: the card uses the energy meter, monthly meter, price helper and monthly cost sensor you already have, and creates only the missing ones as normal helpers on the boiler's device (energy from the power sensor, a monthly utility meter, an `Electricity - Price` helper and a cost template sensor, all named `<name> - Energy`, `<name> - Energy Monthly`, `<name> - Cost Monthly`). It fills `energy_total`, `energy`, `price_entity` and `cost`; save the card to keep them. |
+| `costs` | off | Enable electricity costs in the editor. Reuse a total energy sensor or explicitly create only the required integral helper (admin only). Monthly totals and cost calculations run in the card; no monthly utility meter, price helper or cost template is automatically created. |
 | `timer` | — | A `timer` helper that your scripts start. The dial shows its time left. |
+| `reason_entity` | detected | Optional existing reason helper used to distinguish timed/scheduled runs from manual operation. |
 | `command_entity` | — | Optional dedicated `input_text` command helper handled by your own server-side automation. Takes precedence over run/off scripts and schedule actions. |
 | `run_script` | — | Script for timed runs. Receives `minutes`. Without it the card uses `switcher_kis.turn_on_with_timer`. |
 | `off_script` | — | Script for the power button when the boiler is on. Without it: `switch.turn_off`. |
@@ -147,12 +148,12 @@ The basic setup does not create or require scripts. Leave `timer`, `command_enti
 Open **Timer, scripts and automation** in the card editor (admin only), pick where to send on/off messages (your own phone is picked by default; **All phones** and **Home Assistant notifications** are options too), and tick **Create what is missing now**. For the boiler you chose, the card:
 
 - uses the timer and scripts already set in the card, and creates only what is missing;
-- creates a **&lt;name&gt; - Timer**, a **&lt;name&gt; - Reason** helper (why the boiler turned on or off) and, when a water temperature sensor is set, a **&lt;name&gt; - Max Temperature** helper (50°C);
+- creates a restorable **&lt;name&gt; - Timer**, a **&lt;name&gt; - Reason** helper (why the boiler turned on or off) and, when a water temperature sensor is set, a **&lt;name&gt; - Max Temperature** helper (50°C);
 - writes three scripts: **&lt;name&gt; - Run Timer** (any length, not only up to 150 minutes), **&lt;name&gt; - Turn Off**, and **&lt;name&gt; - Scheduled Run** (runs until the end of the Scheduler slot that just started, tag `schedule_tag`);
 - follows the device: on a Switcher, runs of up to 150 minutes also use the Switcher's own timer, so the boiler turns itself off even when Home Assistant is down; longer runs, and any other switch, turn on plainly and the Home Assistant timer ends them;
-- writes one automation, **&lt;name&gt; - Control & Safety**: it turns the boiler off when the timer or schedule ends or the water reaches the max temperature, does not heat water that is already hot, turns the boiler off when the water temperature sensor stops reporting for 2 minutes while heating, and stops a run without a timer if the device's own auto-off did not (10 minutes after it, or after 3 hours when the device has none). It sends a message when the boiler turns on and off (a title, one sentence, then the details on one line: timer, until, runtime, water temperature), and warns you when the boiler did not turn on after its timer started, or did not turn off when the automation stopped it (it tries once more first);
+- writes one automation, **&lt;name&gt; - Control & Safety**: it turns the boiler off when the timer or schedule ends or the water reaches the max temperature, checks for expired timed runs if a finish event was missed, does not heat water that is already hot, turns the boiler off when the water temperature sensor stops reporting for 2 minutes while heating, and stops a run without a timer if the device's own auto-off did not (10 minutes after it, or after 3 hours when the device has none). It sends a message when the boiler turns on and off (a title, one sentence, then the details on one line: timer, until, runtime, water temperature), and warns you when the boiler did not turn on after its timer started, or did not turn off when the automation stopped it (it tries once more first);
 - with `solar_valve` set to a `valve`, `switch`, `light` or `input_boolean`, runs the solar collector valve in the same automation (then named **&lt;name&gt; - Control & Safety & Solar**): it opens the valve on a sunny day (the `weather` entity says sunny or partly cloudy, and the sun is at least 20° high) while the boiler is off, and closes it as soon as the boiler turns on, when the sun gets low, the weather turns, and after a power cut. With a water temperature sensor it also creates **&lt;name&gt; - Solar Peak Temperature** and **&lt;name&gt; - Solar Valve Closed On Drop**, and closes the valve once the water falls 1 °C below its peak since the valve opened (after 30 minutes); the valve then stays closed until the next day. A `binary_sensor` only shows in the card;
-- fills `timer`, `run_script`, `off_script`, `schedule_action` and `max_temperature`; save the card to keep them.
+- fills `timer`, `reason_entity`, `run_script`, `off_script`, `schedule_action` and `max_temperature`; save the card to keep them.
 
 If another automation already runs the boiler with the timer and scripts set in the card, nothing is added next to it. Running the setup again updates only what the card made itself.
 
@@ -166,11 +167,12 @@ If your existing Home Assistant automation already manages the boiler's timer, s
 type: custom:switcher-boiler-control-card
 entity: switch.boiler
 timer: timer.boiler_timer
+reason_entity: input_text.boiler_reason
 command_entity: input_text.boiler_command
 max_minutes: 1440
 ```
 
-Configure the server-side automation first. The card calls `input_text.set_value` with one of `on`, `off`, `timer:<minutes>`, or `schedule:HH:MM-HH:MM`. An event trigger on `call_service` can receive repeated identical commands; restrict it to the dedicated helper, verify the service and validate the command and duration. A scheduled run must use the actual slot's end time, including overnight slots, and reject calls outside the slot. The automation must set the reason and start the HA timer before turning on, enforce device auto shutdown and temperature limits, cancel the timer on OFF, and send notifications from actual state transitions. Do not use the shutdown-reason helper as the command helper. The card does not execute or install that automation and does not fall back to direct device control in command mode. Existing scheduler entries must be edited and saved to replace their old actions; leave their old scripts until all consumers have migrated. The advanced setup button does not create anything when a command helper is configured.
+Configure the server-side automation first. The card calls `input_text.set_value` with one of `on`, `off`, `timer:<minutes>`, or `schedule:HH:MM-HH:MM`. An event trigger on `call_service` can receive repeated identical commands; restrict it to the dedicated helper, verify the service and validate the command and duration. A scheduled run must use the actual slot's end time, including overnight slots, and reject calls outside the slot. The automation must set the reason and start the HA timer before turning on, enforce device auto shutdown and temperature limits, cancel the timer on OFF, and send notifications from actual state transitions. Set `restore: true` on the timer and reconcile expired timed/scheduled runs after restart or a missed finish event; keep this logic server-side, independent of the dashboard. Do not use the shutdown-reason helper as the command helper. The card does not execute or install that automation and does not fall back to direct device control in command mode. Existing scheduler entries must be edited and saved to replace their old actions; leave their old scripts until all consumers have migrated. The advanced setup button does not create anything when a command helper is configured.
 
 Prefer your own? Use scripts if your own automations should handle every run, for example to send notifications, block runs when the water is already hot, or allow runs longer than 150 minutes. [examples/helpers.yaml](examples/helpers.yaml) has everything ready to paste:
 
@@ -198,20 +200,14 @@ schedule_action:
 
 ## Energy and cost
 
-The Switcher reports power but not energy. To create energy and cost sensors (all in [examples/helpers.yaml](examples/helpers.yaml), or as helpers in the UI):
-
-1. **Integral** helper from the power sensor → `sensor.boiler_energy` (kWh).
-2. **Utility Meter** helper on it with a monthly cycle → `sensor.boiler_energy_monthly`.
-3. Set the price: an `input_number` helper in `price_entity` (you can change it from the card), a fixed `price_per_kwh`, or a template cost sensor in `cost`.
-
-Then set `energy: sensor.boiler_energy_monthly` (and optionally `energy_total: sensor.boiler_energy`). The chart fills in as statistics build up.
+The Switcher reports power but not energy. Use an existing total energy sensor with long-term statistics, or explicitly create an **Integral** helper from the power sensor (kWh) through the card editor as an admin. Configure `energy_total` and either a fixed `price_per_kwh` or an existing `price_entity`. The card calculates monthly energy and costs from recorded statistics; a monthly utility meter or cost template is not required. Existing `energy` and `cost` entities remain supported. The chart fills in as statistics build up. Do not delete helpers that other dashboards or automations still use.
 
 ## Troubleshooting
 
 - **The dial stops at 2:30:** without `run_script` or `command_entity` the card uses the Switcher service, which accepts up to 150 minutes. Use the advanced setup for longer runs. The device still turns off after its Auto Shutdown.
 - **The dial stops before you want:** the longest timer follows the device's Auto Shutdown. Raise it from the card, or set `max_minutes`.
 - **The Schedule page is empty or won't save:** install the Scheduler integration and restart Home Assistant.
-- **No costs:** `energy` needs a sensor with long-term statistics (`state_class: total` or `total_increasing`) and a price (`cost` or `price_per_kwh`).
+- **No costs:** `energy_total` (or legacy `energy`) needs a sensor with long-term statistics (`state_class: total` or `total_increasing`) and a price (`price_per_kwh`, `price_entity` or legacy `cost`).
 - **An old version still shows after an update:** reload the browser, or close and reopen the phone app. The browser console shows the loaded version (`SWITCHER-BOILER-CONTROL-CARD v…`).
 
 This is an unofficial project, not affiliated with Switcher.
@@ -226,7 +222,7 @@ This is an unofficial project, not affiliated with Switcher.
 
 כרטיס ל־Home Assistant לדוד חשמל של **Switcher**, עם שלושת המסכים של האפליקציה: **בית**, **תזמון** ו**היסטוריה**.
 
-**התקנה:** HACS → Custom repositories → `https://github.com/matanmesika/switcher-boiler-control-card` (סוג Dashboard) → Download, ואז רענון הדפדפן.
+**התקנה:** HACS → Switcher Boiler Control Card → Download, ואז רענון הדפדפן.
 
 **הגדרה אוטומטית:** בוחרים רק את מתג הדוד (`entity`). הכרטיס מוצא לבד את חיישני ההספק, הזרם, הזמן הנותר והכיבוי האוטומטי של אותו מכשיר. הוא מפעיל את הדוד עם הטיימר המובנה של Switcher (עד 150 דקות), כך שהדוד נכבה בזמן.
 

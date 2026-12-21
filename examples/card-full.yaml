@@ -12,14 +12,15 @@ auto_shutdown: sensor.boiler_auto_off       # minutes (or the older auto shutdow
 # Optional sensors (not part of the Switcher integration)
 temperature: sensor.boiler_water_temperature  # any water temperature sensor
 max_temperature: input_number.boiler_max_temperature  # optional: the shutdown temperature your automations use
-energy: sensor.boiler_energy_monthly          # kWh, with long-term statistics (utility meter)
+# energy: sensor.boiler_energy_monthly        # optional legacy monthly utility meter
 energy_total: sensor.boiler_energy            # kWh total, used for the cost of a date range
-cost: sensor.boiler_cost_monthly              # the card divides cost by energy to get the price
-price_entity: input_number.electricity_price  # a helper you can change from the card
+# cost: sensor.boiler_cost_monthly            # optional legacy cost sensor
+# price_entity: input_number.electricity_price  # a helper you can change from the card
 price_per_kwh: 0.6402                         # or set the price directly
 
 # Advanced: run through your own helpers (see helpers.yaml)
 timer: timer.boiler_timer
+# reason_entity: input_text.boiler_reason    # existing reason helper, if managed by your automation
 run_script: script.boiler_run_timer         # receives `minutes`
 off_script: script.boiler_off
 schedule_action:                            # what a schedule runs at its start time

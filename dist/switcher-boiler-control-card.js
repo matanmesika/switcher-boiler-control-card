@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '2.0.9';
+const CARD_VERSION = '2.1.0';
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   switcher: 'data:image/webp;base64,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',
@@ -30,6 +30,7 @@ const detectSwitcher = (hass, entityId) => {
     // Since Home Assistant 2026.12 Switcher gives the shutdown time (a timestamp) and the auto-off (minutes);
     // the older Remaining time / Auto shutdown sensors (HH:MM:SS) are still read when they are the ones there.
     remaining: pick((e) => e.translation_key === 'shutdown_time' || /_shutdown_time$/.test(e.entity_id)) ?? pick((e) => e.translation_key === 'remaining_time' || /_remaining_time$/.test(e.entity_id)),
+    energy_total: pick((e, a) => a.unit_of_measurement === 'kWh' && ['total','total_increasing'].includes(a.state_class) && !a.next_reset && !/monthly|daily|weekly|yearly|_month$|_day$/.test(e.entity_id) && e.platform !== 'utility_meter'),
     auto_shutdown: pick((e) => e.translation_key === 'auto_off' || /_auto_off$/.test(e.entity_id)) ?? pick((e) => e.translation_key === 'auto_shutdown' || /_auto_shutdown$/.test(e.entity_id)),
   };
   Object.keys(found).forEach((key) => found[key] === undefined && delete found[key]);
@@ -397,7 +398,7 @@ class SwitcherBoilerCard extends HTMLElement {
     // the boiler's entities or its schedules changed (the list of what to watch is refreshed every minute).
     const now = Date.now();
     if (!this._watch || now - this._watchAt > 60000) {
-      this._watch = [...new Set([...Object.values(this._config).filter((v) => typeof v === 'string' && hass.states[v]), ...Object.keys(hass.states).filter((id) => id.startsWith('switch.schedule_'))])];
+      this._watch = [...new Set([...Object.values(this._config).filter((v) => typeof v === 'string' && hass.states[v]), ...[this._reasonEntity()].filter(Boolean), ...Object.keys(hass.states).filter((id) => id.startsWith('switch.schedule_'))])];
       this._watchAt = now;
     }
     const prev = this._prevStates;
@@ -446,11 +447,30 @@ class SwitcherBoilerCard extends HTMLElement {
     return this._hass.callService(domain, service, data).catch((error) => this._err(error));
   }
 
+  _reasonEntity() {
+    if (this._config.reason_entity) return this._config.reason_entity;
+    const base = this._config.timer?.match(/^timer\.(.+)_timer$/)?.[1];
+    if (!base) return undefined;
+    return ['input_text.' + base + '_shutdown_reason', 'input_text.' + base + '_reason'].find(id => this._s(id));
+  }
+
+  _timedRun() {
+    const timer = this._s(this._config.timer);
+    const reason = this._s(this._reasonEntity())?.state;
+    return ['active', 'paused'].includes(timer?.state) || ['timer', 'scheduled', 'timer_end', 'scheduled_end'].includes(reason);
+  }
+
   _remaining() {
     const timer = this._s(this._config.timer);
-    if (timer?.state === 'active' && timer.attributes.finishes_at) return (new Date(timer.attributes.finishes_at).getTime() - Date.now()) / 1000;
-    const sensor = leftSeconds(this._s(this._config.remaining));
-    return sensor || undefined;
+    if (this._timedRun()) {
+      if (timer?.state === 'active') {
+        const at = Date.parse(timer.attributes?.finishes_at);
+        return Number.isFinite(at) ? Math.max(0, (at - Date.now()) / 1000) : undefined;
+      }
+      if (timer?.state === 'paused') return parseHms(timer.attributes?.remaining);
+      return undefined;
+    }
+    return leftSeconds(this._s(this._config.remaining));
   }
 
   _build() {
@@ -691,11 +711,11 @@ class SwitcherBoilerCard extends HTMLElement {
     let sub = '';
     if (this._dragging || (!on && this._selected > 0)) { const m = Math.round(this._selected); sub = m >= 60 ? `Timer: ${Math.floor(m / 60)}:${pad(m % 60)} hours` : `Timer: ${m} minutes`; }
     else if (on && remaining !== undefined) sub = `Time left ${clock(remaining)}`;
-    else if (on) sub = 'Until auto shutdown';
+    else if (on) sub = this._timedRun() ? 'Timer unavailable' : 'Until auto shutdown';
     setText(root.querySelector('.status-sub'), sub);
     // Each part of the line under the name opens its own entity: the state the boiler switch, the time its sensor.
-    const timerOn = this._s(config.timer)?.state === 'active';
-    const subEntity = this._dragging || (!on && this._selected > 0) ? undefined : on && remaining !== undefined ? (timerOn ? config.timer : config.remaining) : on ? (config.remaining || config.auto_shutdown) : undefined;
+    const timerOn = this._timedRun();
+    const subEntity = this._dragging || (!on && this._selected > 0) ? undefined : on && remaining !== undefined ? (timerOn ? config.timer : config.remaining) : on ? (timerOn ? config.timer : config.remaining || config.auto_shutdown) : undefined;
     const link = (id, text) => id ? `<span class="lnk" role="button" tabindex="0" data-more="${esc(id)}">${esc(text)}</span>` : esc(text);
     const headHtml = [link(config.entity, on ? 'On' : entity.state === 'off' ? 'Off' : entity.state), sub && link(subEntity, sub)].filter(Boolean).join(' · ');
     const headSub = root.querySelector('.head-sub');
@@ -1053,10 +1073,9 @@ const setText = (el, text) => { if (el && el.textContent !== text) el.textConten
 const setAttr = (el, name, value) => { if (el && el.getAttribute(name) !== value) el.setAttribute(name, value); };
 
 /* ---------- Cost sensors (created from the card editor) ---------- */
-// Ticking "Calculate electricity costs" in the editor makes sure the sensors behind the costs exist, and uses
-// what is already there first: the energy meter, a monthly meter, a price helper and a monthly cost sensor.
-// Only what is missing is created, as normal HA helpers (Settings > Devices & services > Helpers), linked to the
-// boiler's device. Needs an admin user.
+// Costs and month totals are calculated from recorder statistics inside the card.
+// If no cumulative energy source exists, an administrator may explicitly create one from power.
+// Existing price and cost references remain supported for backwards compatibility.
 const currencySymbol = (hass) => {
   const code = hass?.config?.currency || 'ILS';
   try { return new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value || code; } catch { return code; }
@@ -1069,21 +1088,15 @@ function planCostSensors(hass, config) {
   const device = entities[config.entity]?.device_id;
   const onDevice = (id) => !!device && entities[id]?.device_id === device;
   const unit = (id) => states[id]?.attributes?.unit_of_measurement;
-  const symbol = currencySymbol(hass), code = hass?.config?.currency || 'ILS';
   const find = (test) => Object.keys(states).find(test);
   const plan = {};
   plan.energy_total = has(config.energy_total) ? { use: config.energy_total }
-    : (() => { const id = find((e) => e.startsWith('sensor.') && onDevice(e) && unit(e) === 'kWh' && states[e].attributes.state_class !== 'total_increasing' && !states[e].attributes.next_reset);
+    : (() => { const id = find((e) => e.startsWith('sensor.') && onDevice(e) && unit(e) === 'kWh' && ['total','total_increasing'].includes(states[e].attributes.state_class) && !states[e].attributes.next_reset && !/monthly|daily|weekly|yearly|_month$|_day$/.test(e) && entities[e]?.platform !== 'utility_meter');
       return id ? { use: id, found: true } : has(config.power) ? { create: 'integration' } : undefined; })();
-  plan.energy = has(config.energy) ? { use: config.energy }
-    : (() => { const id = find((e) => e.startsWith('sensor.') && onDevice(e) && unit(e) === 'kWh' && /month/.test(e) && states[e].attributes.next_reset);
-      return id ? { use: id, found: true } : plan.energy_total ? { create: 'utility_meter' } : undefined; })();
-  plan.price_entity = has(config.price_entity) ? { use: config.price_entity }
-    : (() => { const id = find((e) => e.startsWith('input_number.') && /\/kwh$/i.test(unit(e) ?? ''));
-      return id ? { use: id, found: true } : { create: 'input_number' }; })();
-  plan.cost = has(config.cost) ? { use: config.cost }
-    : (() => { const id = find((e) => e.startsWith('sensor.') && onDevice(e) && /cost/.test(e) && [symbol, code].includes(unit(e)));
-      return id ? { use: id, found: true } : plan.energy ? { create: 'template' } : undefined; })();
+  // Keep explicitly selected legacy entities, but never generate monthly or cost sensors.
+  if (has(config.energy)) plan.energy = { use: config.energy };
+  if (has(config.price_entity)) plan.price_entity = { use: config.price_entity };
+  if (has(config.cost)) plan.cost = { use: config.cost };
   return plan;
 }
 
@@ -1118,27 +1131,12 @@ async function ensureCostSensors(hass, config) {
   const step = plan.energy_total;
   if (step?.use) note('energy_total', 'Energy (total)', step.use, step.found ? 'found' : 'in use');
   else if (step?.create) note('energy_total', 'Energy (total)', await sbHelperFlow(hass, 'integration', { name: `${base} - Energy`, source: config.power, method: 'left', round: 3, unit_prefix: 'k', unit_time: 'h' }), 'created');
-  if (plan.energy?.use) note('energy', 'Energy this month', plan.energy.use, plan.energy.found ? 'found' : 'in use');
-  else if (plan.energy?.create) note('energy', 'Energy this month', await sbHelperFlow(hass, 'utility_meter', { name: `${base} - Energy Monthly`, source: out.energy_total, cycle: 'monthly', offset: 0, tariffs: [], net_consumption: false, delta_values: false, periodically_resetting: true, always_available: true }), 'created');
-  if (plan.price_entity.use) {
-    note('price_entity', 'Price per kWh', plan.price_entity.use, plan.price_entity.found ? 'found' : 'in use');
-    const now = Number(hass.states[plan.price_entity.use]?.state), typed = Number(config.price_per_kwh);
-    if (typed > 0 && now > 0 && Math.abs(now - typed) > 1e-6) log.push(`Note: the helper's price (${now}) is used, not the typed price (${typed}). Tap the price in the card to change it.`);
-  }
-  else {
-    const made = await hass.callWS({ type: 'input_number/create', name: 'Electricity - Price', min: 0, max: 5, step: 0.0001, mode: 'box', unit_of_measurement: `${currencySymbol(hass)}/kWh`, icon: 'mdi:cash' });
-    const id = `input_number.${made.id}`;
-    for (let i = 0; i < 10 && !hass.states?.[id]; i++) await new Promise((r) => setTimeout(r, 300));
-    if (Number(config.price_per_kwh) > 0) await hass.callService('input_number', 'set_value', { entity_id: id, value: Number(config.price_per_kwh) });
-    note('price_entity', 'Price per kWh', id, 'created');
-  }
-  if (plan.cost?.use) note('cost', 'Cost this month', plan.cost.use, plan.cost.found ? 'found' : 'in use');
-  else if (plan.cost?.create) {
-    const state = `{{ (states('${out.energy}') | float(0) * states('${out.price_entity}') | float(0)) | round(2) }}`;
-    const device = hass.entities?.[config.entity]?.device_id;
-    note('cost', 'Cost this month', await sbHelperFlow(hass, 'template', { name: `${base} - Cost Monthly`, state, state_class: 'measurement', unit_of_measurement: currencySymbol(hass), ...(device ? { device_id: device } : {}) }, 'sensor'), 'created');
-  }
-  if (!out.energy_total) log.push('Energy: no power or energy sensor to count from, so costs can not be worked out yet');
+  if (plan.energy?.use) note('energy', 'Existing monthly energy', plan.energy.use, 'in use');
+  if (plan.price_entity?.use) note('price_entity', 'Price per kWh', plan.price_entity.use, 'in use');
+  if (plan.cost?.use) note('cost', 'Legacy cost reference', plan.cost.use, 'in use');
+  if (!out.energy_total && !out.energy) log.push('Select a cumulative energy sensor or a power sensor.');
+  else log.push('Monthly energy and electricity costs are calculated inside the card. No monthly or cost sensor created.');
+  if (!out.price_entity && !(Number(config.price_per_kwh) > 0) && !out.cost) log.push('Set the electricity price in the card, or select an existing price entity.');
   return { config: out, log };
 }
 
@@ -1315,6 +1313,7 @@ function buildBoilerControl(ids, base, opts = {}, isEntity = () => false) {
     { trigger: 'state', entity_id: ids.entity, from: 'off', to: 'on', id: 'on' },
     { trigger: 'state', entity_id: ids.entity, from: 'on', to: 'off', id: 'off' },
     { trigger: 'event', event_type: 'timer.finished', event_data: { entity_id: ids.timer }, id: 'timer_done' },
+    { trigger: 'time_pattern', minutes: '/1', id: 'timer_recovery_check' },
   ];
   if (hasTemp) triggers.push({ trigger: 'template', value_template: `{{ is_number(states('${ids.temperature}')) and states('${ids.temperature}') | float >= states('${ids.max_temperature}') | float(50) }}`, id: 'too_hot' });
   // Safety: the water sensor stops reporting while heating, so the temperature limit can not work.
@@ -1378,7 +1377,8 @@ function buildBoilerControl(ids, base, opts = {}, isEntity = () => false) {
     conditions: [],
     actions: [{ choose: [
       { conditions: [{ condition: 'trigger', id: 'on' }], sequence: onBranch },
-      { conditions: [{ condition: 'trigger', id: 'timer_done' }, { condition: 'state', entity_id: ids.entity, state: 'on' }],
+      { conditions: [{ condition: 'trigger', id: ['timer_done', 'timer_recovery_check'] }, { condition: 'state', entity_id: ids.entity, state: 'on' },
+        { condition: 'template', value_template: `{% set t = states['${ids.timer}'] %}{% set r = states['${ids.reason}'] %}{{ t is not none and t.state not in ['active', 'paused'] and (trigger.id == 'timer_done' or (r is not none and r.state in ['timer', 'scheduled'] and (as_timestamp(now()) - as_timestamp(t.last_changed, 0)) >= 30 and (as_timestamp(now()) - as_timestamp(r.last_changed, 0)) >= 30)) }}` }],
         sequence: [{ if: [{ condition: 'state', entity_id: ids.reason, state: 'scheduled' }], then: [reason('scheduled_end')], else: [reason('timer_end')] }, { action: 'switch.turn_off', target: sw }] },
       ...(hasTemp ? [{ conditions: [{ condition: 'trigger', id: 'too_hot' }, { condition: 'state', entity_id: ids.entity, state: 'on' }],
         sequence: [reason('too_hot'), stopTimer, { action: 'switch.turn_off', target: sw }] }] : []),
@@ -1423,7 +1423,7 @@ async function ensureBoilerControl(hass, config) {
   if (config.timer && states[config.timer]) { out.timer = config.timer; log.push(`Timer: ${config.timer} (in use)`); }
   else { const made = await hass.callWS({ type: 'timer/create', name: `${base} - Timer`, icon: 'mdi:timer-outline', restore: true }); out.timer = await waitFor(`timer.${made.id}`); log.push(`Timer: ${out.timer} (created)`); }
   // Why it turned on or off, for the messages and the timer/schedule ends.
-  let reasonEntity = Object.keys(states).find((e) => e.startsWith('input_text.') && [`${base} reason`, `${base} - Reason`].includes(states[e].attributes.friendly_name));
+  let reasonEntity = config.reason_entity && states[config.reason_entity] ? config.reason_entity : Object.keys(states).find((e) => e.startsWith('input_text.') && [`${base} reason`, `${base} - Reason`].includes(states[e].attributes.friendly_name));
   if (reasonEntity) log.push(`Reason helper: ${reasonEntity} (found)`);
   else { const made = await hass.callWS({ type: 'input_text/create', name: `${base} - Reason`, max: 32, icon: 'mdi:information-outline' }); reasonEntity = await waitFor(`input_text.${made.id}`); log.push(`Reason helper: ${reasonEntity} (created)`); }
   // Max temperature, when the card knows the water temperature.
@@ -1431,6 +1431,7 @@ async function ensureBoilerControl(hass, config) {
     const made = await hass.callWS({ type: 'input_number/create', name: `${base} - Max Temperature`, min: 30, max: 80, step: 1, initial: 50, mode: 'slider', unit_of_measurement: '°C', icon: 'mdi:thermometer-high' });
     out.max_temperature = await waitFor(`input_number.${made.id}`); log.push(`Max temperature: ${out.max_temperature} (created, 50°C)`);
   }
+  out.reason_entity = reasonEntity;
   const ids = { entity: config.entity, timer: out.timer, reason: reasonEntity, temperature: config.temperature, max_temperature: out.max_temperature ?? config.max_temperature, auto_shutdown: config.auto_shutdown,
     switcher: hass.entities?.[config.entity]?.platform === 'switcher_kis' };
   // Solar collector valve: the weather entity (the one set in the card, else the first one) and, with a water
@@ -1503,6 +1504,7 @@ const SB_SCHEMA = [
   { type: 'grid', name: '', schema: [
     { name: 'timer', selector: SB_ENT('timer') },
     { name: 'command_entity', selector: SB_ENT('input_text') },
+    { name: 'reason_entity', selector: SB_ENT('input_text') },
     { name: 'run_script', selector: SB_ENT('script') },
     { name: 'off_script', selector: SB_ENT('script') },
     { name: 'time_format', selector: { select: { mode: 'dropdown', options: [{ value: '24h', label: '24h' }, { value: '12h', label: '12h (AM/PM)' }] } } },
@@ -1515,7 +1517,7 @@ const SB_SCHEMA = [
   ] },
   { name: 'costs', selector: { boolean: {} } },
   { type: 'grid', name: '', schema: [
-    { name: 'price_entity', selector: SB_ENT('input_number') },
+    { name: 'price_entity', selector: SB_ENT(['input_number', 'number', 'sensor']) },
     { name: 'cost', selector: SB_ENT('sensor') },
   ] },
 ];
@@ -1532,7 +1534,7 @@ const sbSchema = (hass) => [...SB_SCHEMA,
     { name: 'make', selector: { boolean: {} } },
   ] },
 ];
-const SB_LABELS = { time_format: 'Schedule clock format', entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional: shows Solar or Electric; the automation opens it on sunny days)', weather: 'Weather (for the solar valve; default: the first one)', cost: 'Cost sensor', timer: 'Timer', command_entity: 'Automation command helper (optional; replaces script actions)', run_script: 'Run script (optional; leave empty for built-in timer)', off_script: 'Off script (optional; leave empty for direct switch control)', schedule_tag: 'Schedule tag', price_entity: 'Price per kWh helper (input_number, editable from the card)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (creates the missing cost sensors)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
+const SB_LABELS = { time_format: 'Schedule clock format', entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional: shows Solar or Electric; the automation opens it on sunny days)', weather: 'Weather (for the solar valve; default: the first one)', cost: 'Legacy cost sensor (optional)', timer: 'Timer', reason_entity: 'Run reason helper (optional)', command_entity: 'Automation command helper (optional; replaces script actions)', run_script: 'Run script (optional; leave empty for built-in timer)', off_script: 'Off script (optional; leave empty for direct switch control)', schedule_tag: 'Schedule tag', price_entity: 'Existing price per kWh entity (optional)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs in the card', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
   set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
@@ -1544,7 +1546,6 @@ class SwitcherBoilerCardEditor extends HTMLElement {
       this._form.addEventListener('value-changed', (ev) => {
         const value = { ...ev.detail.value };
         Object.keys(value).forEach(k => { if (value[k] === '' || value[k] === undefined || value[k] === null) delete value[k]; });
-        const turnedOn = value.costs === true && this._config.costs !== true;
         const make = value.control?.make === true && !this._busy;
         if (value.control) {
           const c = Object.fromEntries(Object.entries(value.control).filter(([k, x]) => k !== 'make' && !(Array.isArray(x) ? !x.length : x === '' || x == null)));
@@ -1553,10 +1554,15 @@ class SwitcherBoilerCardEditor extends HTMLElement {
         this._config = { ...this._config, ...value };
         Object.keys(this._config).forEach(k => { if (k in SB_LABELS && !(k in value)) delete this._config[k]; });
         this._changed();
-        if (turnedOn) this._setupCosts();
         if (make) this._setupControl();
       });
       this.appendChild(this._form);
+      this._energySetup = document.createElement('button');
+      this._energySetup.type = 'button';
+      this._energySetup.textContent = 'Prepare energy source (only if missing)';
+      this._energySetup.style.marginTop = '12px';
+      this._energySetup.addEventListener('click', () => this._setupCosts());
+      this.appendChild(this._energySetup);
       this._status = document.createElement('div');
       this._status.style.cssText = 'margin-top:12px;font-size:13px;line-height:1.5;color:var(--secondary-text-color);white-space:pre-line';
       this.appendChild(this._status);
@@ -1565,6 +1571,8 @@ class SwitcherBoilerCardEditor extends HTMLElement {
     // it really changed, so the form isn't rebuilt (and a field being typed in doesn't lose focus) several times a second.
     const setIf = (key, value) => { const json = JSON.stringify(value); if (this._form[`__${key}`] !== json) { this._form[`__${key}`] = json; this._form[key] = value; } };
     this._form.hass = this._hass;
+    this._energySetup.hidden = !this._config.costs || !this._hass.user?.is_admin;
+    this._energySetup.disabled = !!this._busy;
     setIf('schema', sbSchema(this._hass));
     setIf('data', { time_format: '24h', ...this._config, control: { ...(this._config.control ?? {}), make: false } });
   }
@@ -1587,22 +1595,20 @@ class SwitcherBoilerCardEditor extends HTMLElement {
     this._busy = false;
     this._render();
   }
-  /** Ticking "Calculate electricity costs": use the sensors that exist and create the missing ones. */
+  /** Ticking "Prepare the energy source only after an explicit administrator click. */
   async _setupCosts() {
     if (this._busy) return;
-    if (!this._hass?.user?.is_admin) { this._status.textContent = 'Only an admin can create the cost sensors.'; return; }
+    if (!this._hass?.user?.is_admin) { this._status.textContent = 'Only an admin can prepare an energy source.'; return; }
     this._busy = true;
-    this._status.textContent = 'Setting up the cost sensors…';
+    this._status.textContent = 'Checking the energy source…';
     try {
       const { config, log } = await ensureCostSensors(this._hass, this._config);
       this._config = { ...this._config, ...config };
-      // The price now lives in the helper (editable from the card), so the typed price is not needed.
-      if (config.price_entity) delete this._config.price_per_kwh;
       this._changed();
       this._render();
       this._status.textContent = `${log.join('\n')}\nSave the card to keep these.`;
     } catch (error) {
-      this._status.textContent = `Could not set up the cost sensors: ${error?.message ?? error}`;
+      this._status.textContent = `Could not prepare the energy source: ${error?.message ?? error}`;
     }
     this._busy = false;
   }

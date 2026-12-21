@@ -6,6 +6,7 @@ timer:
   boiler_timer:
     name: Boiler Timer
     icon: mdi:water-boiler
+    restore: true
 
 script:
   boiler_run_timer:
@@ -95,7 +96,8 @@ automation:
           - action: timer.cancel
             target: { entity_id: timer.boiler_timer }
 
-# Energy and cost for the History → Electric costs page.
+# Optional durable total energy for the History → Electric costs page.
+# Configure energy_total: sensor.boiler_energy and price_per_kwh in the card.
 sensor:
   - platform: integration
     source: sensor.boiler_power
@@ -104,15 +106,3 @@ sensor:
     round: 3
     method: left
 
-utility_meter:
-  boiler_energy_monthly:
-    source: sensor.boiler_energy
-    name: Boiler Energy Monthly
-    cycle: monthly
-
-template:
-  - sensor:
-      - name: Boiler Cost Monthly
-        unit_of_measurement: "₪"
-        state_class: measurement
-        state: "{{ (states('sensor.boiler_energy_monthly') | float(0) * 0.6402) | round(2) }}"

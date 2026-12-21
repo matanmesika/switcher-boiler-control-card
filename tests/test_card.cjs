@@ -322,17 +322,12 @@ test('cost setup uses the sensors that exist and creates only the missing ones',
     },
     callService: async (...a) => { calls.push(['service', ...a]); },
   };
-  // Nothing there yet: energy from the power sensor, then monthly, price helper and cost are all created.
+  // Only the durable power integrator is created, after explicit setup.
   const r = await ensure(fake, { entity: 'switch.boiler', power: 'sensor.boiler_power', price_per_kwh: 0.5895 });
-  assert.deepEqual({ ...r.config }, {
-    energy_total: 'sensor.switcher_touch_energy', energy: 'sensor.switcher_touch_energy_monthly',
-    price_entity: 'input_number.electricity_price', cost: 'sensor.switcher_touch_cost_monthly',
-  });
-  const tpl = calls.find((c) => c[2]?.name === 'Switcher Touch - Cost Monthly')[2];
-  assert.equal(tpl.unit_of_measurement, '₪');
-  assert.equal(tpl.device_id, 'sw');
-  assert.match(tpl.state, /states\('sensor\.switcher_touch_energy_monthly'\).*states\('input_number\.electricity_price'\)/);
-  assert.ok(calls.some((c) => c[0] === 'service' && c[3].value === 0.5895));
+  assert.deepEqual({ ...r.config }, { energy_total: 'sensor.switcher_touch_energy' });
+  assert.equal(calls.filter(c => c[1] === 'config/config_entries/flow').length, 1);
+  assert.ok(calls.some(c => c[2]?.handler === 'integration'));
+  assert.ok(!calls.some(c => ['utility_meter', 'template'].includes(c[2]?.handler) || c[0] === 'input_number/create' || c[0] === 'service'));
   // Everything already there: nothing is created.
   fake.states['sensor.boiler_cost'] = { state: '2.5', attributes: { unit_of_measurement: '₪' } };
   fake.entities['sensor.boiler_cost'] = { entity_id: 'sensor.boiler_cost', device_id: 'sw' };
@@ -342,8 +337,10 @@ test('cost setup uses the sensors that exist and creates only the missing ones',
   const p = plan(fake, { entity: 'switch.boiler', energy_total: 'sensor.e', energy: 'sensor.m' });
   assert.deepEqual(JSON.parse(JSON.stringify(p)), {
     energy_total: { use: 'sensor.e' }, energy: { use: 'sensor.m' },
-    price_entity: { use: 'input_number.electricity_price', found: true }, cost: { use: 'sensor.boiler_cost', found: true },
   });
+  const legacy = plan(fake, { entity: 'switch.boiler', energy_total: 'sensor.e', energy: 'sensor.m', price_entity: 'input_number.electricity_price', cost: 'sensor.boiler_cost' });
+  assert.equal(legacy.price_entity.use, 'input_number.electricity_price');
+  assert.equal(legacy.cost.use, 'sensor.boiler_cost');
   calls.length = 0;
   await ensure(fake, { entity: 'switch.boiler', energy_total: 'sensor.e', energy: 'sensor.m' });
   assert.ok(!calls.some((c) => c[0] === 'POST' || c[0] === 'input_number/create'));
@@ -389,7 +386,7 @@ test('control setup: scripts and automation follow the chosen boiler and sensors
   assert.deepEqual([...r.off.sequence.map((s) => s.action)], ['input_text.set_value', 'timer.cancel', 'switch.turn_off']);
   assert.match(r.scheduled.sequence[0].variables.stop, /'heater' in tags/);
   assert.equal(r.scheduleAction.service_data.entity_id, 'script.my_heater_scheduled_run_card');
-  assert.deepEqual([...r.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'too_hot', 'sensor_lost', 'runtime_limit', 'failed_on', 'failed_off']);
+  assert.deepEqual([...r.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'timer_recovery_check', 'too_hot', 'sensor_lost', 'runtime_limit', 'failed_on', 'failed_off']);
   assert.equal(r.automation.alias, 'Heater - Control & Safety');
   assert.match(json, /notify\.send_message.*notify\.phone/);
   assert.match(json, /"action":"notify\.mobile_app_b"/);
@@ -398,7 +395,7 @@ test('control setup: scripts and automation follow the chosen boiler and sensors
   assert.ok(msgs.length > 5 && msgs.every((m) => m.split('\n').length <= 2));
   // No temperature sensor: no safety trigger; no targets: no messages.
   const r2 = build({ ...ids, temperature: undefined, max_temperature: undefined }, 'Heater', {});
-  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'runtime_limit', 'failed_on', 'failed_off']);
+  assert.deepEqual([...r2.automation.triggers.map((t) => t.id)], ['on', 'off', 'timer_done', 'timer_recovery_check', 'runtime_limit', 'failed_on', 'failed_off']);
   assert.ok(!JSON.stringify(r2).includes('notify'));
 });
 
@@ -439,7 +436,7 @@ test('control setup on a new boiler creates the timer, helpers, scripts and auto
   };
   const r = await ensure(fake, { entity: 'switch.h', temperature: 'sensor.t', control: { notify: ['notify.p'] } });
   assert.deepEqual(JSON.parse(JSON.stringify({ ...r.config, schedule_action: undefined })), {
-    timer: 'timer.heater_timer', max_temperature: 'input_number.heater_max_temperature',
+    timer: 'timer.heater_timer', max_temperature: 'input_number.heater_max_temperature', reason_entity: 'input_text.heater_reason',
     run_script: 'script.h_run_timer_card', off_script: 'script.h_off_card',
     control: { notify: ['notify.p'] },
   });
@@ -683,4 +680,41 @@ test('clock is flush below the active time button and follows its scroll contain
   anchor.getBoundingClientRect = () => ({left: 210, width: 100, bottom: 55});
   sync(root);
   assert.equal(pop.style.left, '70px');
+});
+
+
+test('active and paused timer never fall back to the device safety countdown', () => {
+  const card = new (elements.get('switcher-boiler-control-card'))();
+  const states = { 'timer.boiler_timer': { state: 'active', attributes: { finishes_at: new Date(Date.now()+1800000).toISOString() } }, 'input_text.boiler_shutdown_reason': { state: 'timer' }, 'sensor.protection': { state: '02:28:00' } };
+  card._hass = { states };
+  card.setConfig({ entity: 'switch.boiler', timer: 'timer.boiler_timer', remaining: 'sensor.protection' });
+  assert.ok(Math.abs(card._remaining()-1800)<2);
+  states['timer.boiler_timer'] = { state: 'paused', attributes: { remaining: '00:15:00' } };
+  assert.equal(card._remaining(),900);
+  states['timer.boiler_timer'] = { state: 'idle' };
+  assert.equal(card._remaining(),undefined);
+  states['input_text.boiler_shutdown_reason'].state='scheduled';
+  assert.equal(card._remaining(),undefined);
+  states['input_text.boiler_shutdown_reason'].state='manual';
+  assert.equal(card._remaining(),8880);
+  states['timer.boiler_timer'] = { state: 'active', attributes: { finishes_at: new Date(Date.now()-10000).toISOString() } };
+  assert.equal(card._remaining(),0);
+  states['timer.boiler_timer'].attributes.finishes_at='unknown';
+  assert.equal(card._remaining(),undefined);
+});
+test('recovery is a server-side guard, not a display-sensor dependency', () => {
+  const r=get('buildBoilerControl')({entity:'switch.b',timer:'timer.b',reason:'input_text.r'},'Heater',{});
+  const trigger=r.automation.triggers.find(t=>t.id==='timer_recovery_check');
+  assert.equal(trigger.minutes,'/1');
+  const branch=r.automation.actions[0].choose.find(x=>Array.isArray(x.conditions[0].id)&&x.conditions[0].id.includes('timer_recovery_check'));
+  const guard=branch.conditions[2].value_template;
+  assert.match(guard,/active.*paused/);
+  assert.match(guard,/timer.*scheduled/);
+  assert.match(guard,/last_changed/);
+  assert.equal(branch.sequence[1].action,'switch.turn_off');
+  assert.doesNotMatch(JSON.stringify(branch),/boiler_time_left|boiler_timer_status|cost_monthly/);
+});
+test('cost configuration never writes automatically when toggling or loading the card', () => {
+  assert.doesNotMatch(source,/if \(turnedOn\) this\._setupCosts/);
+  assert.match(source,/_energySetup\.addEventListener\('click', \(\) => this\._setupCosts/);
 });
