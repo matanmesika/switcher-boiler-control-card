@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '2.1.0';
+const CARD_VERSION = '2.1.1';
 // Brand logos shipped with the card, chosen by the device's manufacturer (logo: none hides it, logo: <url> overrides).
 const BRAND_LOGOS = {
   switcher: 'data:image/webp;base64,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',
@@ -1074,7 +1074,7 @@ const setAttr = (el, name, value) => { if (el && el.getAttribute(name) !== value
 
 /* ---------- Cost sensors (created from the card editor) ---------- */
 // Costs and month totals are calculated from recorder statistics inside the card.
-// If no cumulative energy source exists, an administrator may explicitly create one from power.
+// Enabling costs in the editor explicitly authorizes an admin to prepare a missing cumulative energy source from power.
 // Existing price and cost references remain supported for backwards compatibility.
 const currencySymbol = (hass) => {
   const code = hass?.config?.currency || 'ILS';
@@ -1091,7 +1091,7 @@ function planCostSensors(hass, config) {
   const find = (test) => Object.keys(states).find(test);
   const plan = {};
   plan.energy_total = has(config.energy_total) ? { use: config.energy_total }
-    : (() => { const id = find((e) => e.startsWith('sensor.') && onDevice(e) && unit(e) === 'kWh' && ['total','total_increasing'].includes(states[e].attributes.state_class) && !states[e].attributes.next_reset && !/monthly|daily|weekly|yearly|_month$|_day$/.test(e) && entities[e]?.platform !== 'utility_meter');
+    : (() => { const id = find((e) => e.startsWith('sensor.') && (onDevice(e) || (config.power && states[e].attributes.source === config.power && entities[e]?.platform === 'integration')) && unit(e) === 'kWh' && ['total','total_increasing'].includes(states[e].attributes.state_class) && !states[e].attributes.next_reset && !/monthly|daily|weekly|yearly|_month$|_day$/.test(e) && entities[e]?.platform !== 'utility_meter');
       return id ? { use: id, found: true } : has(config.power) ? { create: 'integration' } : undefined; })();
   // Keep explicitly selected legacy entities, but never generate monthly or cost sensors.
   if (has(config.energy)) plan.energy = { use: config.energy };
@@ -1119,6 +1119,14 @@ async function sbHelperFlow(hass, handler, data, menuStep) {
   throw new Error(`${handler}: the helper was made but its sensor did not appear`);
 }
 
+const sbEnergySetupInFlight = new Map();
+async function sbCreateEnergySource(hass, base, power) {
+  if (sbEnergySetupInFlight.has(power)) return sbEnergySetupInFlight.get(power);
+  const request = sbHelperFlow(hass, 'integration', { name: `${base} - Energy`, source: power, method: 'left', round: 3, unit_prefix: 'k', unit_time: 'h' });
+  sbEnergySetupInFlight.set(power, request);
+  try { return await request; } finally { sbEnergySetupInFlight.delete(power); }
+}
+
 /** Uses or creates every sensor in the plan. Returns the config fields to set and a line per sensor. */
 async function ensureCostSensors(hass, config) {
   // The sensors the card finds on the Switcher device by itself count too, as they do in the card.
@@ -1130,7 +1138,7 @@ async function ensureCostSensors(hass, config) {
   const note = (key, label, id, how) => { out[key] = id; log.push(`${label}: ${id} (${how})`); };
   const step = plan.energy_total;
   if (step?.use) note('energy_total', 'Energy (total)', step.use, step.found ? 'found' : 'in use');
-  else if (step?.create) note('energy_total', 'Energy (total)', await sbHelperFlow(hass, 'integration', { name: `${base} - Energy`, source: config.power, method: 'left', round: 3, unit_prefix: 'k', unit_time: 'h' }), 'created');
+  else if (step?.create) note('energy_total', 'Energy (total)', await sbCreateEnergySource(hass, base, config.power), 'created');
   if (plan.energy?.use) note('energy', 'Existing monthly energy', plan.energy.use, 'in use');
   if (plan.price_entity?.use) note('price_entity', 'Price per kWh', plan.price_entity.use, 'in use');
   if (plan.cost?.use) note('cost', 'Legacy cost reference', plan.cost.use, 'in use');
@@ -1534,7 +1542,7 @@ const sbSchema = (hass) => [...SB_SCHEMA,
     { name: 'make', selector: { boolean: {} } },
   ] },
 ];
-const SB_LABELS = { time_format: 'Schedule clock format', entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional: shows Solar or Electric; the automation opens it on sunny days)', weather: 'Weather (for the solar valve; default: the first one)', cost: 'Legacy cost sensor (optional)', timer: 'Timer', reason_entity: 'Run reason helper (optional)', command_entity: 'Automation command helper (optional; replaces script actions)', run_script: 'Run script (optional; leave empty for built-in timer)', off_script: 'Off script (optional; leave empty for direct switch control)', schedule_tag: 'Schedule tag', price_entity: 'Existing price per kWh entity (optional)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs in the card', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
+const SB_LABELS = { time_format: 'Schedule clock format', entity: 'Boiler switch', name: 'Name', logo: 'Logo (optional, local URL)', temperature: 'Water temperature sensor', current: 'Current sensor (A)', power: 'Power sensor (W)', remaining: 'Shutdown time / remaining time sensor', auto_shutdown: 'Auto-off sensor', max_temperature: 'Max temperature (input_number / number)', energy: 'Energy sensor (monthly)', energy_total: 'Energy sensor (total)', solar_valve: 'Solar collector valve (optional: shows Solar or Electric; the automation opens it on sunny days)', weather: 'Weather (for the solar valve; default: the first one)', cost: 'Legacy cost sensor (optional)', timer: 'Timer', reason_entity: 'Run reason helper (optional)', command_entity: 'Automation command helper (optional; replaces script actions)', run_script: 'Run script (optional; leave empty for built-in timer)', off_script: 'Off script (optional; leave empty for direct switch control)', schedule_tag: 'Schedule tag', price_entity: 'Existing price per kWh entity (optional)', price_per_kwh: 'Price per kWh', dial_max: 'Minutes per dial turn', max_minutes: 'Longest timer (default: Auto Shutdown)', history_days: 'History days', costs: 'Calculate electricity costs (admins: create missing energy source on enable)', control: 'Timer, scripts and automation', notify: 'Send on/off messages to (optional)', make: 'Create what is missing now: timer, run and off scripts, scheduled run, control & safety automation' };
 class SwitcherBoilerCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...config }; this._render(); }
   set hass(hass) { this._hass = hass; if (this.style) this.style.colorScheme = hass?.themes?.darkMode ? "dark" : "light"; this._render(); }
@@ -1547,6 +1555,8 @@ class SwitcherBoilerCardEditor extends HTMLElement {
         const value = { ...ev.detail.value };
         Object.keys(value).forEach(k => { if (value[k] === '' || value[k] === undefined || value[k] === null) delete value[k]; });
         const make = value.control?.make === true && !this._busy;
+        // A deliberate OFF → ON editor action is the only automatic setup trigger. Loading a saved card never writes.
+        const enableCosts = this._config.costs !== true && value.costs === true && !this._busy && this._hass?.user?.is_admin;
         if (value.control) {
           const c = Object.fromEntries(Object.entries(value.control).filter(([k, x]) => k !== 'make' && !(Array.isArray(x) ? !x.length : x === '' || x == null)));
           if (Object.keys(c).length) value.control = c; else delete value.control;
@@ -1555,6 +1565,7 @@ class SwitcherBoilerCardEditor extends HTMLElement {
         Object.keys(this._config).forEach(k => { if (k in SB_LABELS && !(k in value)) delete this._config[k]; });
         this._changed();
         if (make) this._setupControl();
+        else if (enableCosts) this._setupCosts();
       });
       this.appendChild(this._form);
       this._energySetup = document.createElement('button');
@@ -1595,10 +1606,11 @@ class SwitcherBoilerCardEditor extends HTMLElement {
     this._busy = false;
     this._render();
   }
-  /** Ticking "Prepare the energy source only after an explicit administrator click. */
+  /** Prepare the energy source after an explicit admin enable or retry. */
   async _setupCosts() {
     if (this._busy) return;
     if (!this._hass?.user?.is_admin) { this._status.textContent = 'Only an admin can prepare an energy source.'; return; }
+    if (!this._config.entity) { this._status.textContent = 'Pick the boiler switch first.'; return; }
     this._busy = true;
     this._status.textContent = 'Checking the energy source…';
     try {

@@ -124,7 +124,7 @@ price_per_kwh: 0.6402
 | `cost` | — | Cost sensor. The card divides cost by energy to get the price per kWh. |
 | `price_entity` | — | An `input_number` (or `number` / `sensor`) holding the price per kWh. Shown in **Electric costs**; tap it to change the price. Wins over `price_per_kwh`. |
 | `price_per_kwh` | from `cost` / `energy` | Price per kWh. Overrides the calculated price. |
-| `costs` | off | Enable electricity costs in the editor. Reuse a total energy sensor or explicitly create only the required integral helper (admin only). Monthly totals and cost calculations run in the card; no monthly utility meter, price helper or cost template is automatically created. |
+| `costs` | off | Enable electricity costs in the editor. When an administrator explicitly switches this option from off to on, the card reuses a total energy sensor or prepares only the required integral helper. Opening or re-rendering a saved card never creates helpers. The Prepare energy source button remains available for retry. Monthly totals and cost calculations run in the card; no monthly utility meter, price helper or cost template is automatically created. |
 | `timer` | — | A `timer` helper that your scripts start. The dial shows its time left. |
 | `reason_entity` | detected | Optional existing reason helper used to distinguish timed/scheduled runs from manual operation. |
 | `command_entity` | — | Optional dedicated `input_text` command helper handled by your own server-side automation. Takes precedence over run/off scripts and schedule actions. |
@@ -200,7 +200,7 @@ schedule_action:
 
 ## Energy and cost
 
-The Switcher reports power but not energy. Use an existing total energy sensor with long-term statistics, or explicitly create an **Integral** helper from the power sensor (kWh) through the card editor as an admin. Configure `energy_total` and either a fixed `price_per_kwh` or an existing `price_entity`. The card calculates monthly energy and costs from recorded statistics; a monthly utility meter or cost template is not required. Existing `energy` and `cost` entities remain supported. The chart fills in as statistics build up. Do not delete helpers that other dashboards or automations still use.
+The Switcher reports power but not energy. Use an existing total energy sensor with long-term statistics, or enable **Calculate electricity costs** in the card editor as an administrator to automatically prepare the required **Integral** helper from the power sensor (kWh), only if missing. Configure `energy_total` and either a fixed `price_per_kwh` or an existing `price_entity`. The card calculates monthly energy and costs from recorded statistics; a monthly utility meter or cost template is not required. Existing `energy` and `cost` entities remain supported. The chart fills in as statistics build up. Do not delete helpers that other dashboards or automations still use.
 
 ## Troubleshooting
 

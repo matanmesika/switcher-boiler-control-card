@@ -714,7 +714,46 @@ test('recovery is a server-side guard, not a display-sensor dependency', () => {
   assert.equal(branch.sequence[1].action,'switch.turn_off');
   assert.doesNotMatch(JSON.stringify(branch),/boiler_time_left|boiler_timer_status|cost_monthly/);
 });
-test('cost configuration never writes automatically when toggling or loading the card', () => {
-  assert.doesNotMatch(source,/if \(turnedOn\) this\._setupCosts/);
-  assert.match(source,/_energySetup\.addEventListener\('click', \(\) => this\._setupCosts/);
+test('enabling costs in an admin editor prepares the energy source once; initial load and edits do not', () => {
+  const Editor = elements.get('switcher-boiler-control-card-editor');
+  const previousCreate = context.document.createElement;
+  context.document.createElement = () => ({style:{}, handlers:{}, addEventListener(event, fn) { this.handlers[event]=fn; }});
+  try {
+    const e = new Editor();
+    let setups = 0;
+    e._setupCosts = () => { setups++; };
+    e._hass = {...hass,user:{is_admin:true}};
+    e.setConfig({entity:'switch.boiler',costs:true});
+    e._render();
+    assert.equal(setups,0);
+    const change = value => e._form.handlers['value-changed']({detail:{value}});
+    change({entity:'switch.boiler', costs:true, history_days:10});
+    assert.equal(setups,0);
+    change({entity:'switch.boiler', costs:false});
+    assert.equal(setups,0);
+    change({entity:'switch.boiler', costs:true});
+    assert.equal(setups,1);
+    change({entity:'switch.boiler', costs:true, history_days:15});
+    assert.equal(setups,1);
+    e._hass.user.is_admin=false;
+    change({entity:'switch.boiler', costs:false});
+    change({entity:'switch.boiler', costs:true});
+    assert.equal(setups,1);
+    e._hass.user.is_admin=true;
+    change({entity:'switch.boiler', costs:false});
+    e._busy=true;
+    change({entity:'switch.boiler', costs:true});
+    assert.equal(setups,1);
+  } finally { context.document.createElement=previousCreate; }
+});
+
+test('reuse a previously created integral for this power source even off-device', () => {
+  const fake = {...hass, states:{...hass.states,
+    'sensor.unrelated_energy':{state:'1',attributes:{source:'sensor.other_power',unit_of_measurement:'kWh',state_class:'total'}},
+    'sensor.existing_energy':{state:'2',attributes:{source:'sensor.boiler_power',unit_of_measurement:'kWh',state_class:'total'}},
+  },entities:{...hass.entities,
+    'sensor.unrelated_energy':{platform:'integration'},
+    'sensor.existing_energy':{platform:'integration'},
+  }};
+  assert.equal(get('planCostSensors')(fake,{entity:'switch.boiler',power:'sensor.boiler_power'}).energy_total.use,'sensor.existing_energy');
 });
