@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '2.1.3';
+const CARD_VERSION = '2.1.4';
 // Shutdown reasons the control automation treats as a stop still in progress: while one is set, it ignores new commands.
 const PENDING_STOPS = ['temperature', 'temperature_limit', 'timer_end', 'scheduled_end', 'sensor_lost', 'runtime_limit', 'way_home_arrived', 'way_home_location_lost', 'way_home_sensor_lost', 'house_mode'];
 const REASON_TEXT = { temperature: 'the water was hot enough', temperature_limit: 'the maximum temperature was reached', timer_end: 'the timer ended', scheduled_end: 'the schedule ended', sensor_lost: 'the temperature sensor stopped reporting', runtime_limit: 'the runtime limit was reached', way_home_arrived: 'you arrived home', way_home_location_lost: 'the location was lost', way_home_sensor_lost: 'the sensor was lost', house_mode: 'a house mode turned it off' };
@@ -1335,16 +1335,56 @@ const toPhoneService = (hass, list) => list.map((t) => {
   const name = [`mobile_app_${obj}`, dev && `mobile_app_${slug(dev.name_by_user || dev.name)}`].filter(Boolean).find((n) => hass?.services?.notify?.[n]);
   return name ? `notify.${name}` : t;
 });
+/* Message format: the title is "<icon> <name> - Notification" (or "… - Maintenance"); the details line shows the values
+   only. A label stays where two values of the same kind sit side by side (two times, two percentages, two temperatures,
+   two amounts of litres), or where the value alone says nothing (Password, Cycles, Credentials, Vehicle data, Video). */
+const NOTE_KEEP = new Set(['Password', 'Cycles', 'Credentials', 'Vehicle data', 'Video']);
+const NOTE_KIND = { time: ['Time', 'שעה', 'Starts', 'Ends', 'Date', 'Time range', 'Work hours', 'כניסת שבת', 'צאת שבת', 'כניסת חג', 'צאת חג', 'תחילת הצום', 'סיום', 'זמן כניסה', 'הדלקת נרות', 'שעת סיום', 'הדלקה בשקיעה', 'Since', 'Until', 'ניתן קודם', 'Scheduled time'], rooms: ['Rooms', 'Skipped'], dur: ['Runtime', 'Duration', 'Remaining', 'Timer'] };
+const noteKind = (label, value) => {
+  if (/'%'|~ ?'%'|\}\}%|\d%/.test(value)) return 'percent';
+  if (/°/.test(value)) return 'temp';
+  if (/(\}\}|\d) L\b/.test(value)) return 'liters';
+  if (/%H:%M|strftime\(|timestamp_custom/.test(value)) return 'time';
+  for (const [k, list] of Object.entries(NOTE_KIND)) if (list.includes(label)) return k;
+  return `own:${label}`;
+};
+const noteSplit = (s) => {
+  const out = []; let cur = '', i = 0, depth = 0;
+  while (i < s.length) {
+    const two = s.slice(i, i + 2);
+    if (two === '{{' || two === '{%') { depth++; cur += two; i += 2; continue; }
+    if ((two === '}}' || two === '%}') && depth > 0) { depth--; cur += two; i += 2; continue; }
+    if (depth === 0 && s.slice(i, i + 3) === ' · ') { out.push(cur); cur = ''; i += 3; continue; }
+    cur += s[i]; i++;
+  }
+  out.push(cur); return out;
+};
+const NOTE_LABEL = /^((?:\s*\{%-?[^%]*-?%\})*\s*)([A-Za-z][A-Za-z ]{0,18}[A-Za-z]|[A-Za-z]|[\u0590-\u05FF][\u0590-\u05FF ]{0,18}[\u0590-\u05FF]):\s+([\s\S]+)$/;
+const noteEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const plainMessage = (text) => {
+  const lines = String(text).split('\n'); if (lines.length < 2) return text;
+  const segs = lines.map((l, i) => (i === 0 ? null : noteSplit(l)));
+  const counts = {};
+  segs.forEach((ss) => ss && ss.forEach((sg) => { const m = sg.match(NOTE_LABEL); if (m) { const k = noteKind(m[2].trim(), m[3]); counts[k] = (counts[k] || 0) + 1; } }));
+  return lines.map((l, i) => (i === 0 ? l : segs[i].map((sg) => {
+    const m = sg.match(NOTE_LABEL); if (!m) return sg;
+    const label = m[2].trim();
+    if (NOTE_KEEP.has(label) || counts[noteKind(label, m[3])] >= 2) return sg;
+    return m[1] + m[3].replace(new RegExp(`%\\}${noteEsc(label)}: `, 'g'), '%}');
+  }).join(' · '))).join('\n');
+};
+const noteTitle = (t) => (/Maintenance|Notification|תחזוקה|התראה/.test(String(t)) ? t : `${t} - Notification`);
+
 function buildBoilerControl(ids, base, opts = {}, isEntity = () => false) {
   const sw = { entity_id: ids.entity }, tm = { entity_id: ids.timer }, rs = { entity_id: ids.reason };
   const reason = (value) => ({ action: 'input_text.set_value', target: rs, data: { value } });
   const tag = opts.tag || 'boiler';
   const targets = [].concat(opts.notify ?? []).filter(Boolean);
-  // The message title is the boiler's name, e.g. "🚿 Boiler".
-  const title = `🚿 ${base}`;
-  // A title, one sentence, then the details on one line ("Runtime: … · Water: …").
+  // The message title is the boiler's name, e.g. "🚿 Boiler - Notification".
+  const title = noteTitle(`🚿 ${base}`);
+  // A title, one sentence, then the values on one line ("45 min · 62°C").
   const send = (sentence, details) => targets.map((t) => {
-    const message = details ? `${sentence}\n${details}` : sentence;
+    const message = details ? plainMessage(`${sentence}\n${details}`) : sentence;
     if (t === SB_HA) return { action: 'persistent_notification.create', data: { title, message, notification_id: `${tag}_message` }, continue_on_error: true };
     return isEntity(t)
       ? { action: 'notify.send_message', target: { entity_id: t }, data: { title, message }, continue_on_error: true }
