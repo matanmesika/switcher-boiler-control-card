@@ -471,7 +471,7 @@ test('setup also uses the sensors the card finds on the Switcher device by itsel
 test('messages are titled with the boiler name', () => {
   const r = get('buildBoilerControl')({ entity: 'switch.h', timer: 'timer.t', reason: 'input_text.r' }, 'Switcher Touch', { notify: ['notify.p'] });
   const titles = new Set([...JSON.stringify(r).matchAll(/"title":"([^"]*)"/g)].map((m) => m[1]));
-  assert.deepEqual([...titles], ['🚿 Switcher Touch']);
+  assert.deepEqual([...titles], ['🚿 Switcher Touch - Notification']);
 });
 
 test('scripts follow the device: a Switcher uses its own timer up to 150 minutes, other switches turn on plainly', () => {
