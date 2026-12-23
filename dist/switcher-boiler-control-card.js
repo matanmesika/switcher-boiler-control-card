@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '2.1.2';
+const CARD_VERSION = '2.1.3';
 // Shutdown reasons the control automation treats as a stop still in progress: while one is set, it ignores new commands.
 const PENDING_STOPS = ['temperature', 'temperature_limit', 'timer_end', 'scheduled_end', 'sensor_lost', 'runtime_limit', 'way_home_arrived', 'way_home_location_lost', 'way_home_sensor_lost', 'house_mode'];
 const REASON_TEXT = { temperature: 'the water was hot enough', temperature_limit: 'the maximum temperature was reached', timer_end: 'the timer ended', scheduled_end: 'the schedule ended', sensor_lost: 'the temperature sensor stopped reporting', runtime_limit: 'the runtime limit was reached', way_home_arrived: 'you arrived home', way_home_location_lost: 'the location was lost', way_home_sensor_lost: 'the sensor was lost', house_mode: 'a house mode turned it off' };
@@ -311,9 +311,12 @@ const STYLE = `
   .center h3 { margin: 14px 0 6px; font-size: 20px; }
   .primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; color: var(--text-primary-color, #fff); background: var(--sb-accent); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
   .secondary { min-height: 48px; padding: 0 22px; border: 1px solid var(--sb-line); border-radius: 12px; color: var(--sb-text); background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
-  .sched { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 14px 16px; margin-bottom: 10px; border-radius: 18px; border: 1px solid var(--sb-line); background: var(--sb-fill); }
+  .sched { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px; min-width: 0; box-sizing: border-box; max-width: 100%; align-items: center; padding: 14px 16px; margin-bottom: 10px; border-radius: 18px; border: 1px solid var(--sb-line); background: var(--sb-fill); }
   .sched strong { display: block; font-size: 19px; }
-  .sched small { color: var(--sb-muted); }
+  .sched small { display: block; color: var(--sb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sched > div { min-width: 0; }
+  .sched .toggle { margin-inline-start: 6px; }
+  .icon-btn.confirm { color: var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); }
   .icon-btn { width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--sb-muted); background: transparent; cursor: pointer; }
   .toggle { position: relative; width: 50px; height: 30px; border: 0; border-radius: 15px; background: var(--sb-line); cursor: pointer; }
   .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
@@ -854,7 +857,8 @@ class SwitcherBoilerCard extends HTMLElement {
         const days = item.repeat_type === 'single' ? ('Once' + (item.start_date ? ' · ' + item.start_date : '')) : item.weekdays.includes('daily') ? 'Every day' : item.weekdays.map((d) => DAY_LABEL[d] ?? d).join(', ');
         const enabled = this._s(item.entity_id)?.state !== 'off';
         return `<div class="sched" data-id="${esc(item.schedule_id)}"><div><strong>${formatScheduleTime(slot.start, this._config?.time_format)}${slot.stop ? ` – ${formatScheduleTime(slot.stop, this._config?.time_format)}` : ''}</strong><small>${esc(days)}</small></div>
-          <button class="icon-btn" type="button" data-edit aria-label="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
+          <button class="icon-btn" type="button" data-edit aria-label="Edit" title="Edit"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>
+          <button class="icon-btn del${this._confirmDel === item.schedule_id ? ' confirm' : ''}" type="button" data-del aria-label="${this._confirmDel === item.schedule_id ? 'Tap again to delete' : 'Delete'}" title="${this._confirmDel === item.schedule_id ? 'Tap again to delete' : 'Delete'}"><ha-icon icon="${this._confirmDel === item.schedule_id ? 'mdi:delete-alert' : 'mdi:delete-outline'}"></ha-icon></button>
           <button class="toggle${enabled ? ' on' : ''}" type="button" data-toggle role="switch" aria-label="On/off" aria-checked="${enabled}"></button></div>`;
       }).join('');
       page.innerHTML = `${rows}<div class="add-row"><button class="primary" type="button" data-add><ha-icon icon="mdi:calendar-plus"></ha-icon>Add Schedule</button></div>`;
@@ -870,6 +874,17 @@ class SwitcherBoilerCard extends HTMLElement {
       const row = event.target.closest('.sched');
       const item = row && this._schedules.find((s) => s.schedule_id === row.dataset.id);
       if (!item) return;
+      if (event.target.closest('[data-del]')) {
+        if (this._confirmDel !== item.schedule_id) { this._confirmDel = item.schedule_id; this._renderSchedules(); return; }
+        if (this._schedBusy) return;
+        this._schedBusy = true;
+        this._confirmDel = undefined;
+        Promise.resolve(this._hass.callApi('POST', 'scheduler/remove', { schedule_id: item.schedule_id }))
+          .then(() => this._loadSchedules(), (error) => this._err(error))
+          .finally(() => { this._schedBusy = false; this._renderSchedules(); });
+        return;
+      }
+      if (this._confirmDel) this._confirmDel = undefined;
       if (event.target.closest('[data-toggle]')) {
         const on = this._s(item.entity_id)?.state !== 'off';
         this._call('switch', on ? 'turn_off' : 'turn_on', { entity_id: item.entity_id });
