@@ -87,6 +87,23 @@ test('Home Assistant 2026.12 Switcher sensors: shutdown time and auto-off are fo
   assert.equal(card._limit(), 120);
 });
 
+test('Auto Shutdown shows a compact duration that fits the narrow tile', () => {
+  const compact = get('compactDuration');
+  assert.equal(compact(2.5 * 3600), '2h 30m');
+  assert.equal(compact(3 * 3600), '3h');
+  assert.equal(compact(45 * 60), '45m');
+  assert.equal(compact(0), '0m');
+  assert.equal(compact(89.6 * 60), '1h 30m');
+  assert.equal(compact(NaN), '—');
+  assert.equal(compact(undefined), '—');
+});
+
+test('the dial no longer prints a +1h / +2h lap badge', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../dist/switcher-boiler-control-card.js'), 'utf8');
+  assert.doesNotMatch(source, /class="laps"/);
+  assert.doesNotMatch(source, /querySelector\('\.laps'\)/);
+});
+
 test('schedule slot length crosses midnight', () => {
   const minutes = get('slotMinutes');
   assert.equal(minutes('06:00', '06:45'), 45);
