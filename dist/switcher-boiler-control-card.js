@@ -4,7 +4,7 @@
 // sensors and uses the integration's timer service. Optional scripts let your own
 // automations handle runs. Schedules use the Scheduler integration; history and costs
 // come from the recorder.
-const CARD_VERSION = '2.1.5';
+const CARD_VERSION = '2.1.6';
 // Shutdown reasons the control automation treats as a stop still in progress: while one is set, it ignores new commands.
 const PENDING_STOPS = ['temperature', 'temperature_limit', 'timer_end', 'scheduled_end', 'sensor_lost', 'runtime_limit', 'way_home_arrived', 'way_home_location_lost', 'way_home_sensor_lost', 'house_mode'];
 const REASON_TEXT = { temperature: 'the water was hot enough', temperature_limit: 'the maximum temperature was reached', timer_end: 'the timer ended', scheduled_end: 'the schedule ended', sensor_lost: 'the temperature sensor stopped reporting', runtime_limit: 'the runtime limit was reached', way_home_arrived: 'you arrived home', way_home_location_lost: 'the location was lost', way_home_sensor_lost: 'the sensor was lost', house_mode: 'a house mode turned it off' };
@@ -187,6 +187,16 @@ const hoursText = (seconds) => {
   if (!m) return h === 1 ? '1 Hour' : `${h} Hours`;
   return `${h} hours and ${m} minutes`;
 };
+/** Compact duration for the narrow Auto Shutdown tile. */
+const compactDuration = (seconds) => {
+  if (!Number.isFinite(seconds)) return '—';
+  const total = Math.max(0, Math.round(seconds / 60));
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours && minutes) return `${hours}h ${minutes}m`;
+  if (hours) return `${hours}h`;
+  return `${minutes}m`;
+};
 const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const isoDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
@@ -230,7 +240,6 @@ const STYLE = `
   .tick { stroke: var(--sb-muted); stroke-width: .5; opacity: .7; }
   .tick-label { fill: var(--sb-muted); font-size: 5px; text-anchor: middle; dominant-baseline: middle; }
   .arc-done { fill: none; stroke: var(--sb-accent); stroke-width: 2.2; opacity: .3; }
-  .laps { fill: var(--sb-accent); font-size: 5.5px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
   .arc { fill: none; stroke: var(--sb-accent); stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 2px var(--sb-accent)); }
   .knob { position: absolute; width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; border-radius: 50%; display: grid; place-items: center; color: var(--sb-accent);
     background: var(--card-background-color, #fff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-accent) 35%, transparent), 0 0 18px color-mix(in srgb, var(--sb-accent) 55%, transparent); cursor: grab; touch-action: none; }
@@ -501,7 +510,7 @@ class SwitcherBoilerCard extends HTMLElement {
         <section class="page active" data-page="home">
           <div class="dial">
             <div class="disc"></div>
-            <svg viewBox="0 0 100 100">${ticks}<path class="arc-done" d=""/><path class="arc" d=""/><text class="laps" x="50" y="71"></text></svg>
+            <svg viewBox="0 0 100 100">${ticks}<path class="arc-done" d=""/><path class="arc" d=""/></svg>
             <div class="knob" role="slider" aria-label="Timer minutes" aria-valuemin="0" tabindex="0"><ha-icon icon="mdi:chevron-right"></ha-icon></div>
             <button class="power" type="button" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button>
           </div>
@@ -766,8 +775,6 @@ class SwitcherBoilerCard extends HTMLElement {
     // Turns already completed stay as a faint full ring under the current one, with a +1h / +2h badge.
     const laps = minutes > 0 ? Math.ceil(minutes / config.dial_max - 1e-9) - 1 : 0;
     setAttr(root.querySelector('.arc-done'), 'd', laps > 0 ? `M50 ${50 - r} A${r} ${r} 0 1 1 49.99 ${50 - r}` : '');
-    const lapMin = laps * config.dial_max;
-    setText(root.querySelector('.laps'), laps > 0 ? (lapMin % 60 === 0 ? `+${lapMin / 60}h` : `+${lapMin}m`) : '');
     setText(root.querySelector('.status'), on ? 'ON' : entity.state === 'off' ? 'OFF' : entity.state.toUpperCase());
     const autoOff = durationSeconds(this._s(config.auto_shutdown));
     let sub = '';
@@ -794,7 +801,7 @@ class SwitcherBoilerCard extends HTMLElement {
       setAttr(solarEl, 'title', solar.title);
       setAttr(solarEl, 'aria-label', solar.title);
     }
-    setText(root.querySelector('.auto'), hoursText(autoOff));
+    setText(root.querySelector('.auto'), compactDuration(autoOff));
     setText(root.querySelector('.amps'), `${Number(this._s(config.current)?.state ?? 0).toFixed(1)} A`);
     const watts = Number(this._s(config.power)?.state);
     setText(root.querySelector('.watts'), Number.isFinite(watts) ? `${Math.round(watts)} W` : '—');
@@ -807,7 +814,7 @@ class SwitcherBoilerCard extends HTMLElement {
     if (select.dataset.value !== value) {
       select.dataset.value = value;
       const options = [...new Set([...config.auto_off_options, value].filter(Boolean))].sort();
-      select.innerHTML = options.map((option) => `<option value="${esc(option)}"${option === value ? ' selected' : ''}>${hoursText(parseHms(option))}</option>`).join('');
+      select.innerHTML = options.map((option) => `<option value="${esc(option)}"${option === value ? ' selected' : ''}>${compactDuration(parseHms(option))}</option>`).join('');
     }
     // Max Temperature: a number / input_number entity that your automations use as the shutdown temperature.
     const limit = this._s(config.max_temperature);
